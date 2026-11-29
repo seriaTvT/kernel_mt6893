@@ -795,6 +795,15 @@ menuconfig CGROUPS
 
 if CGROUPS
 
+config CGROUP_DROIDSPACES
+	bool "Prefixed aliases for legacy cgroup files"
+	help
+	  Keep both prefixed and unprefixed control file names on cgroup v1
+	  hierarchies mounted with noprefix, for Droidspaces containers.
+	  For example, expose cpuset.cpus as a symlink to the existing cpus
+	  control file. Enable this when Android and container userspace
+	  expect different names for the same controller files.
+
 config PAGE_COUNTER
        bool
 
