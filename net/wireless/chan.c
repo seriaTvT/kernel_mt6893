@@ -972,44 +972,12 @@ bool cfg80211_reg_can_beacon_relax(struct wiphy *wiphy,
 }
 EXPORT_SYMBOL(cfg80211_reg_can_beacon_relax);
 
-static bool cfg80211_has_active_non_monitor_chan(
-		struct cfg80211_registered_device *rdev)
-{
-	struct wireless_dev *wdev;
-
-	ASSERT_RTNL();
-
-	if (!rdev->num_running_monitor_ifaces)
-		return true;
-
-	list_for_each_entry(wdev, &rdev->wiphy.wdev_list, list) {
-		struct ieee80211_channel *chan = NULL;
-		enum cfg80211_chan_mode chanmode;
-		u8 radar_detect = 0;
-
-		if (wdev->iftype == NL80211_IFTYPE_MONITOR)
-			continue;
-		if (wdev->netdev && !netif_running(wdev->netdev))
-			continue;
-
-		wdev_lock(wdev);
-		cfg80211_get_chan_state(wdev, &chan, &chanmode, &radar_detect);
-		wdev_unlock(wdev);
-
-		if (chan)
-			return true;
-	}
-
-	return false;
-}
-
 int cfg80211_set_monitor_channel(struct cfg80211_registered_device *rdev,
 				 struct cfg80211_chan_def *chandef)
 {
 	if (!rdev->ops->set_monitor_channel)
 		return -EOPNOTSUPP;
-	if (!cfg80211_has_monitors_only(rdev) &&
-	    cfg80211_has_active_non_monitor_chan(rdev))
+	if (!cfg80211_has_monitors_only(rdev))
 		return -EBUSY;
 
 	return rdev_set_monitor_channel(rdev, chandef);
