@@ -1509,6 +1509,10 @@ static void get_volt_table_in_thread(struct eem_det *det)
 			ndet->ops->eem_2_pmic(ndet, ndet->VMAX))),
 			final_clamp_val);
 
+		if ((ndet->ctrl_id == EEM_CTRL_CCI) && (i == 0) &&
+			(ndet->volt_tbl_pmic[0] < 160))
+			ndet->volt_tbl_pmic[0] = 160;
+
 
 #if 0
 		eem_error("[%s].volt[%d]=0x%X, Ori[0x%x], pmic[%d]=0x%x(%d)\n",

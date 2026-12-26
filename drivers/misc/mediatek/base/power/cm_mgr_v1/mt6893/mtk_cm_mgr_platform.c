@@ -565,6 +565,10 @@ int pm_qos_update_request_status;
 int cm_mgr_dram_opp_base = -1;
 int cm_mgr_dram_opp = -1;
 
+#ifdef USE_CPU_TO_DRAM_MAP
+void cm_mgr_update_dram_by_cpu_opp(int cpu_opp);
+#endif
+
 static int cm_mgr_fb_notifier_callback(struct notifier_block *self,
 		unsigned long event, void *data)
 {
@@ -590,6 +594,9 @@ static int cm_mgr_fb_notifier_callback(struct notifier_block *self,
 		cm_mgr_set_dram_level(-1);
 		cm_mgr_dram_opp_base = -1;
 		cm_mgr_perf_platform_set_status(0);
+#ifdef USE_CPU_TO_DRAM_MAP
+		cm_mgr_update_dram_by_cpu_opp(CM_MGR_CPU_OPP_SIZE - 1);
+#endif
 #if defined(CONFIG_MTK_TINYSYS_SSPM_SUPPORT) && defined(USE_CM_MGR_AT_SSPM)
 		cm_mgr_to_sspm_command(IPI_CM_MGR_BLANK, 1);
 #endif /* CONFIG_MTK_TINYSYS_SSPM_SUPPORT */
@@ -1003,17 +1010,17 @@ int cm_mgr_cpu_opp_to_dram[CM_MGR_CPU_OPP_SIZE] = {
 	DDR_OPP_0,
 	DDR_OPP_0,
 	DDR_OPP_0,
-	DDR_OPP_0,
-	DDR_OPP_0,
-	DDR_OPP_0,
-	DDR_OPP_0,
-	DDR_OPP_0,
-	DDR_OPP_0,
 	DDR_OPP_1,
 	DDR_OPP_1,
-	DDR_OPP_1,
-	DDR_OPP_1,
-	DDR_OPP_1,
+	DDR_OPP_2,
+	DDR_OPP_2,
+	DDR_OPP_3,
+	PM_QOS_DDR_OPP_DEFAULT_VALUE,
+	PM_QOS_DDR_OPP_DEFAULT_VALUE,
+	PM_QOS_DDR_OPP_DEFAULT_VALUE,
+	PM_QOS_DDR_OPP_DEFAULT_VALUE,
+	PM_QOS_DDR_OPP_DEFAULT_VALUE,
+	PM_QOS_DDR_OPP_DEFAULT_VALUE,
 };
 
 static void cm_mgr_process(struct work_struct *work)
@@ -1029,7 +1036,7 @@ void cm_mgr_update_dram_by_cpu_opp(int cpu_opp)
 	if (!is_dvfsrc_enabled())
 		return;
 
-	if (!cm_mgr_cpu_map_dram_enable) {
+	if (!cm_mgr_cpu_map_dram_enable || cm_mgr_blank_status) {
 		if (cm_mgr_cpu_to_dram_opp != PM_QOS_DDR_OPP_DEFAULT_VALUE) {
 			cm_mgr_cpu_to_dram_opp = PM_QOS_DDR_OPP_DEFAULT_VALUE;
 			ret = schedule_delayed_work(&cm_mgr_work, 1);

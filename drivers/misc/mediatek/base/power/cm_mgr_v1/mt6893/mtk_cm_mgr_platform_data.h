@@ -81,14 +81,14 @@ unsigned int dsu_b_pwr_ratio = 100;
 unsigned int dsu_bb_pwr_ratio = 100;
 
 #endif
-unsigned int cpu_power_ratio_up[CM_MGR_EMI_OPP] = {140, 140, 100, 100, 100};
+unsigned int cpu_power_ratio_up[CM_MGR_EMI_OPP] = {105, 105, 100, 100, 100, 100};
 unsigned int cpu_power_ratio_down[CM_MGR_EMI_OPP] = {100, 100, 100, 100, 100};
 unsigned int vcore_power_ratio_up[CM_MGR_EMI_OPP] = {100, 100, 100, 100, 100};
 unsigned int vcore_power_ratio_down[CM_MGR_EMI_OPP] = {100, 100, 100, 100, 100};
 unsigned int debounce_times_up_adb[CM_MGR_EMI_OPP] = {0, 0, 0, 0, 0};
-unsigned int debounce_times_down_adb[CM_MGR_EMI_OPP] = {3, 0, 0, 0, 0};
+unsigned int debounce_times_down_adb[CM_MGR_EMI_OPP] = {5, 3, 2, 1, 0, 0};
 int debounce_times_reset_adb;
-int debounce_times_perf_down = 5;
+int debounce_times_perf_down = 15;
 int debounce_times_perf_force_down = 100;
 static int update;
 static int update_v2f_table = 1;
@@ -110,7 +110,7 @@ int cm_mgr_loading_level = 1000;
 int cm_mgr_loading_enable;
 int cm_mgr_emi_demand_check = 1;
 #ifdef USE_CPU_TO_DRAM_MAP
-int cm_mgr_cpu_map_dram_enable;
+int cm_mgr_cpu_map_dram_enable = 1;
 #endif /* USE_CPU_TO_DRAM_MAP */
 #ifdef USE_CPU_TO_DRAM_MAP_NEW
 int cm_mgr_cpu_map_emi_opp = 1;
